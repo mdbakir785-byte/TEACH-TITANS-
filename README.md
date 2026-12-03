@@ -1,11 +1,21 @@
-<div align="center">
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+<section style="text-align: center;">
 
-  <h1>Built with AI Studio</h2>
+  <img
+    src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6"
+    alt="GitHub Banner"
+    width="100%"
+    height="475"
+  />
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+  <h1>Built with AI Studio</h1>
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+  <p>
+    The fastest path from prompt to production with Gemini.
+  </p>
 
-</div>
+  <a href="https://aistudio.google.com/apps">
+    Start building
+  </a>
+
+</section>
