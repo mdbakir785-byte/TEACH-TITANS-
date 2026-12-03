@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AgriVision AI – Crop Doctor</title>
+<style>
+:root{--bg:#0f1f14;--card:#1a2e20;--line:#2b4533;--text:#e8f1ea;--muted:#9db5a3;--g:#66c27a;--a:#e8a838;--r:#e5675d;--on:#0f1f14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3f8f3;--card:#fff;--line:#d3e3d6;--text:#12261a;--muted:#4d6a57;--g:#2f8f49;--a:#b87a12;--r:#c0392b;--on:#fff}}
+:root[data-theme="light"]{--bg:#f3f8f3;--card:#fff;--line:#d3e3d6;--text:#12261a;--muted:#4d6a57;--g:#2f8f49;--a:#b87a12;--r:#c0392b;--on:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;margin:0;line-height:1.2}
+.w{max-width:980px;margin:0 auto;padding:0 18px}
+nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;align-items:center;justify-content:space-between;height:54px;gap:12px}
+nav b{font-family:Georgia,serif;font-size:18px}nav b span{color:var(--g)}
+nav ul{display:flex;gap:16px;list-style:none;margin:0;padding:0;overflow-x:auto}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
+section{padding:44px 0}
+.eb{color:var(--a);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+h2{font-size:clamp(24px,4vw,34px);margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:17px;color:var(--g);margin-bottom:8px}
+.card ul,.card ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px}.card li{margin:5px 0}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.btn{border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:700;background:var(--g);color:var(--on);cursor:pointer;display:inline-block;text-align:center}
+.btn.o{background:none;border:1px solid var(--g);color:var(--g)}.btn.d{background:var(--r);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.hero{padding:56px 0 20px}.hero h1{font-size:clamp(34px,6vw,56px)}.hero p{color:var(--muted);max-width:560px}
+.hero em{color:var(--g);font-style:normal}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.drop img{max-width:100%;max-height:300px;border-radius:10px;display:none;margin:0 auto 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--a);color:var(--a)}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--g)}
+#res{display:none;margin-top:18px}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.warn{border-left:4px solid var(--a);padding:10px 14px;background:var(--card);border-radius:8px;font-size:14px;color:var(--muted);margin-top:14px}
+label{font-size:13px;color:var(--muted);display:block}
+input[type=number],input[type=text]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
+.wx{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.spray{font-weight:700;font-size:18px}.ok{color:var(--g)}.no{color:var(--r)}.mid{color:var(--a)}
+.sch h3{color:var(--a)}.sch small{display:block;margin-top:8px;color:var(--g)}
+#chat{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20}
+#fab{width:58px;height:58px;border-radius:50%;font-size:26px;padding:0}
+#panel{display:none;position:absolute;right:0;bottom:70px;width:min(380px,calc(100vw - 32px));height:min(520px,70vh);background:var(--card);border:1px solid var(--line);border-radius:16px;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px #0006}
+#panel.on{display:flex}
+#panel header{padding:12px 16px;border-bottom:1px solid var(--line);font-family:Georgia,serif;font-weight:700;display:flex;justify-content:space-between}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{padding:9px 12px;border-radius:12px;max-width:88%;white-space:pre-wrap;font-size:15px}
+.m.u{background:var(--g);color:var(--on);align-self:flex-end}.m.b{background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+#cf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:26px 0 90px;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:760px){.g2,.g3{grid-template-columns:1fr}.wx{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<nav><div class="w"><b>Agri<span>Vision</span> AI</b>
+<ul><li><a href="#scan">Scan</a></li><li><a href="#weather">Weather &amp; spray</a></li><li><a href="#schemes">Schemes</a></li><li><a href="#lib">Disease library</a></li></ul><button class="btn o" id="lang" style="padding:6px 14px;flex:none">ಕನ್ನಡ</button></div></nav>
+
+<header class="hero"><div class="w">
+<div class="eb">Crop Doctor &amp; Farmer Assistant</div>
+<h1>Photo of a leaf in. <em>Diagnosis, cure &amp; spray advice</em> out.</h1>
+<p>Works online with Claude AI vision and offline with a saved disease library and a colour check. Ask the assistant anything about your crop.</p>
+</div></header>
+
+<section id="scan"><div class="w">
+<div class="eb">Crop Doctor</div><h2>Scan a leaf</h2>
+<div class="drop">
+<img id="pv" alt="Leaf preview">
+<div id="hint">Take a clear, close photo of one affected leaf in daylight.</div>
+<div class="row">
+<label class="btn">📷 Take photo<input id="cam" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="btn o">⬆ Upload photo<input id="up" type="file" accept="image/*" hidden></label>
+</div>
+<div class="row"><button class="btn" id="go" disabled>Diagnose</button><button class="btn d" id="stop" style="display:none">Cancel</button></div>
+<div class="note" id="mode"></div>
+</div>
+
+<div id="res">
+<div class="card">
+<span class="badge" id="src"></span>
+<h2 id="dn" style="margin:10px 0 2px"></h2>
+<div id="crop" class="note" style="margin:0"></div>
+<div style="margin-top:10px">Confidence: <b id="cv"></b><div class="bar"><i id="cb"></i></div></div>
+<p id="cause" style="color:var(--muted);margin:6px 0 0"></p><p id="knc" style="display:none;font-size:18px;margin:10px 0 0"></p><div class="row" style="justify-content:flex-start"><button class="btn o" id="spk">🔊 Listen</button></div><div class="note" id="vn"></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>Signs to look for</h3><ul id="signs"></ul></div>
+<div class="card"><h3>How to cure it</h3><ul id="cure"></ul></div>
+<div class="card"><h3>Pesticide information</h3><ul id="pest"></ul>
+<div class="note">Always follow the product label for dose and waiting period. Use gloves and a mask.</div></div>
+<div class="card"><h3>Prevention</h3><ul id="prev"></ul></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>Recovery plan</h3><ol id="rec"></ol></div>
+<div class="card"><h3>When to spray</h3><div class="spray" id="sp1"></div><p id="sp2" style="color:var(--muted);margin:6px 0 0"></p></div>
+</div>
+<div class="warn">AI results are a guide, not a certainty. If the disease looks serious or the AI is unsure, meet your local KVK officer or agriculture department.</div>
+<div class="row"><button class="btn o" id="ask">Ask the assistant about this</button></div>
+</div>
+</div></section>
+
+<section id="weather"><div class="w">
+<div class="eb">Live weather</div><h2>Weather &amp; spray-day advisor</h2>
+<div class="card">
+<div class="row" style="justify-content:flex-start;margin:0"><button class="btn" id="loc">📍 Use my location</button><span class="note" id="wstat" style="margin:0;align-self:center">Or enter values by hand below.</span></div>
+<div class="wx">
+<div><label>Temp °C</label><input type="number" id="t" value="28"></div>
+<div><label>Humidity %</label><input type="number" id="h" value="60"></div>
+<div><label>Wind km/h</label><input type="number" id="wd" value="8"></div>
+<div><label>Rain chance %</label><input type="number" id="rn" value="10"></div>
+</div>
+<div class="spray" id="adv"></div><p id="risk" style="color:var(--muted);margin:6px 0 0"></p>
+</div></div></section>
+
+<section id="schemes"><div class="w">
+<div class="eb">For farmers</div><h2>Government schemes</h2><div class="card" id="ef"></div><div id="eg" class="grid g2" style="margin-top:14px"></div><h3 id="allh" style="margin:26px 0 12px">All schemes</h3>
+<div class="grid g3 sch" id="sg"></div>
+<div class="warn">Details and eligibility change. Confirm on the official website, at your Raitha Samparka Kendra, KVK or bank before applying.</div>
+</div></section>
+
+<section id="lib"><div class="w">
+<div class="eb">Works offline</div><h2>Disease library</h2><input type="text" id="ls" placeholder="Search by crop, disease or symptom…" style="margin-bottom:14px">
+<div class="grid g3" id="lg"></div>
+</div></section>
+
+<footer><div class="w"><b>TEAM TEACH TITANS</b> | G M UNIVERSITY, DAVENGERE<br>Scan history stays on your device. No exact chemical doses are given: follow the label.</div></footer>
+
+<div id="chat">
+<div id="panel"><header><span>🌱 AgriVision Assistant</span><span><span id="at" style="cursor:pointer;margin-right:12px" title="Read answers aloud">🔇</span><span id="x" style="cursor:pointer">✕</span></span></header>
+<div id="msgs"></div>
+<div id="cf"><input type="text" id="ci" placeholder="Ask about your crop…"><button class="btn o" id="mic" style="padding:10px 14px" aria-label="Speak">🎤</button><button class="btn" id="send">Send</button><button class="btn d" id="cx" style="display:none">Cancel</button></div></div>
+<button class="btn" id="fab" aria-label="Open assistant">💬</button>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const fill=(id,a)=>{const e=$(id);e.textContent='';(a||[]).forEach(x=>{const l=document.createElement('li');l.textContent=x;e.appendChild(l)})};
+const D={
+blast:{n:"Rice blast",crop:"Rice",cause:"Fungus (Magnaporthe oryzae). Spreads in cool nights, high humidity and heavy nitrogen use.",signs:["Diamond-shaped spots with grey centres and brown edges","Spots join and dry the whole leaf","Neck of the panicle may turn black and break"],cure:["Remove and burn badly infected plants","Spray a fungicide recommended for blast, as per label","Drain extra water and stop adding nitrogen for now"],pest:["Active ingredients often advised: tricyclazole, isoprothiolane, azoxystrobin","Ask your KVK or dealer for a registered product for rice"],prev:["Use resistant varieties and treated seed","Split nitrogen into small doses","Keep a clean field and avoid late sowing"],rec:["Day 1: remove infected leaves, photograph the field","Day 2: spray recommended fungicide on a calm, dry morning","Day 5: check new leaves for fresh spots","Day 9: repeat spray only if label allows and spots are spreading","Day 14: compare photos, ask KVK if worse"]},
+early:{n:"Early blight",crop:"Tomato / Potato",cause:"Fungus (Alternaria solani). Likes warm days and dew or humid nights.",signs:["Brown spots with ring-like pattern, often with a yellow halo","Oldest lower leaves are hit first","Leaves dry and fall"],cure:["Pick and destroy infected lower leaves","Spray a protectant fungicide as per label","Water at the base, not on leaves"],pest:["Active ingredients often advised: mancozeb, chlorothalonil, azoxystrobin","Rotate products with different groups to avoid resistance"],prev:["Crop rotation for 2–3 years","Mulch to stop soil splash","Stake plants for air flow"],rec:["Day 1: remove infected leaves, bag and burn","Day 2: spray in the morning","Day 4: mulch and fix watering","Day 9: check new growth, repeat spray if label allows","Day 14: review, keep spacing open"]},
+late:{n:"Late blight",crop:"Tomato / Potato",cause:"Oomycete (Phytophthora infestans). Spreads fast in cool 10–20°C, very humid or rainy weather.",signs:["Large dark, water-soaked patches","White fuzzy growth under leaf in humid mornings","Fruit or tubers get firm brown rot"],cure:["Act the same day: it spreads quickly","Remove and destroy infected plants away from the field","Spray a fungicide recommended for late blight, as per label"],pest:["Active ingredients often advised: metalaxyl + mancozeb, cymoxanil, dimethomorph","Do not repeat the same group again and again"],prev:["Use certified disease-free seed","Avoid overhead watering","Scout often when weather is cool and wet"],rec:["Day 1: remove infected plants, spray healthy neighbours","Day 3: spray again if rain continues and label allows","Day 5: scout every leaf of nearby plants","Day 10: check yield risk, talk to KVK","Day 14: clean tools, plan rotation"]},
+mildew:{n:"Powdery mildew",crop:"Many crops",cause:"Fungus. Likes 20–30°C, dry days and humid nights.",signs:["White powdery patches on leaf top","Leaves curl and turn yellow","Growth becomes slow"],cure:["Remove badly covered leaves","Spray sulphur or a mildew fungicide as per label","Improve air flow"],pest:["Active ingredients often advised: wettable sulphur, hexaconazole, azoxystrobin","Do not use sulphur in very hot weather"],prev:["Give plants space","Avoid too much nitrogen","Choose resistant varieties"],rec:["Day 1: prune and remove infected leaves","Day 2: spray in the cool evening or early morning","Day 7: check for new white patches","Day 10: second spray if needed and allowed","Day 14: review and record"]},
+rust:{n:"Leaf rust",crop:"Wheat / Maize / Others",cause:"Fungus spread by wind spores. Likes cool nights and morning dew.",signs:["Orange-brown powdery pustules on leaves","Pustules rub off as rust-coloured dust","Leaves dry early"],cure:["Spray a rust fungicide early, as per label","Remove heavily infected plants if few","Do not work in the field when leaves are wet"],pest:["Active ingredients often advised: propiconazole, tebuconazole, mancozeb","Check label for crop and waiting period"],prev:["Grow resistant varieties","Sow on time","Destroy volunteer plants"],rec:["Day 1: confirm with a second leaf photo","Day 2: spray on a calm day","Day 10: check upper leaves","Day 15: repeat only if allowed","Day 20: review yield risk with KVK"]},
+spot:{n:"Bacterial leaf spot",crop:"Many crops",cause:"Bacteria. Spread by rain splash, wet leaves and dirty tools.",signs:["Small yellow-edged water-soaked spots","Spots turn dark and may drop out","Leaves yellow and fall"],cure:["Remove infected leaves","Use a copper-based spray as per label","Avoid touching wet plants"],pest:["Active ingredients often advised: copper oxychloride, streptocycline (as per local guidance)","Fungicides do not cure bacteria"],prev:["Use clean seed","Rotate crops","Clean tools"],rec:["Day 1: remove leaves, clean tools","Day 2: copper spray in dry weather","Day 7: check new leaves","Day 10: repeat if allowed","Day 14: review"]},
+ok:{n:"Looks healthy",crop:"",cause:"No clear disease colour found. Yellow leaves can also mean lack of nutrients or water stress.",signs:["Even green colour","No spots or powder"],cure:["No spray needed","Keep normal watering"],pest:["No pesticide needed. Avoid unnecessary spraying."],prev:["Scout weekly","Keep field clean","Balanced fertiliser"],rec:["Day 1: note the state","Day 7: scan again","Day 14: scan again"]}};
+const S=[["PM-KISAN","Direct income support of ₹6,000 a year in three instalments to eligible farmer families.","pmkisan.gov.in"],["PM Fasal Bima Yojana (PMFBY)","Crop insurance against loss from drought, flood, pests and disease.","pmfby.gov.in"],["Kisan Credit Card (KCC)","Short-term farm loans at concessional interest through banks.","Your nearest bank"],["Soil Health Card","Free soil test with advice on the right fertiliser for your field.","soilhealth.dac.gov.in"],["e-NAM","Online national market to sell produce at better prices.","enam.gov.in"],["Paramparagat Krishi Vikas Yojana","Support for groups doing organic farming and certification.","Agriculture department"],["Agriculture Infrastructure Fund","Loans for storage, cold chains and processing with interest support.","agriinfra.dac.gov.in"],["KVK helpline & advisory","Free local advice from Krishi Vigyan Kendra on pests, diseases and seeds.","Your district KVK"],["State schemes (Karnataka)","Raitha Samparka Kendras give seeds, inputs and advice. Ask for state subsidies.","Raitha Samparka Kendra"]];
+$('#sg').append(...S.map(s=>{const d=document.createElement('div');d.className='card';const h=document.createElement('h3'),p=document.createElement('p'),m=document.createElement('small');h.textContent=s[0];p.textContent=s[1];p.style.cssText='margin:0;color:var(--muted);font-size:15px';m.textContent='Where: '+s[2];d.append(h,p,m);return d}));
+$('#lg').append(...Object.values(D).filter(x=>x.crop).map(x=>{const d=document.createElement('div');d.className='card';const h=document.createElement('h3'),p=document.createElement('p'),c=document.createElement('p');h.textContent=x.n;c.textContent=x.crop;c.style.cssText='margin:0 0 6px;color:var(--a);font-size:13px';p.textContent=x.signs[0];p.style.cssText='margin:0;color:var(--muted);font-size:15px';d.append(h,c,p);return d}));
+
+let file=null,cur=null,ctl=null;
+const modeTxt=()=>{$('#mode').textContent=navigator.onLine?'Online: Claude AI will read the photo.':'Offline: using saved advice and a colour check.'};
+addEventListener('online',modeTxt);addEventListener('offline',modeTxt);modeTxt();
+function pick(f){if(!f)return;file=f;const i=$('#pv');i.src=URL.createObjectURL(f);i.style.display='block';$('#go').disabled=false;$('#hint').textContent='Photo ready. Tap Diagnose.'}
+$('#cam').onchange=e=>pick(e.target.files[0]);$('#up').onchange=e=>pick(e.target.files[0]);
+
+function colourCheck(img){const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.drawImage(img,0,0,96,96);const d=x.getImageData(0,0,96,96).data;let n=0,w=0,y=0,b=0,k=0,o=0,g=0;
+for(let i=0;i<d.length;i+=4){const r=d[i]/255,gg=d[i+1]/255,bl=d[i+2]/255,mx=Math.max(r,gg,bl),mn=Math.min(r,gg,bl),df=mx-mn,s=mx?df/mx:0;let h=0;if(df){h=mx==r?((gg-bl)/df)%6:mx==gg?(bl-r)/df+2:(r-gg)/df+4;h*=60;if(h<0)h+=360}
+if(s<.12&&mx>.85){w++}else if(mx<.2){k++}else if(h>=70&&h<=170&&s>.2){g++}else if(h>=40&&h<70&&s>.3){y++}else if(h>=12&&h<40&&s>.65&&mx>.6){o++}else if(h<40&&s>.3&&mx<.65){b++}n++}
+const f=v=>v/n;const W=f(w),Y=f(y),B=f(b),K=f(k),O=f(o),G=f(g);let key='ok',cf=60;
+if(O>.05){key='rust';cf=45+Math.min(25,O*200)}else if(W>.07&&G>.2){key='mildew';cf=40+Math.min(25,W*150)}else if(B+K>.1){key=Y>.05?'early':(K>B?'late':'blast');cf=35+Math.min(30,(B+K)*100)}else if(Y>.15){key='spot';cf=35+Math.min(25,Y*80)}
+return{key,cf:Math.round(Math.min(cf,70))}}
+
+function show(d,src,cf){cur=d;$('#res').style.display='block';$('#src').textContent=src;$('#dn').textContent=d.n;$('#crop').textContent=d.crop||'';$('#cv').textContent=cf+'%';$('#cb').style.width=cf+'%';$('#cause').textContent=d.cause;
+fill('#signs',d.signs);fill('#cure',d.cure);fill('#pest',d.pest);fill('#prev',d.prev);fill('#rec',d.rec);sprayFor(d);$('#res').scrollIntoView({behavior:'smooth'});
+try{const h=JSON.parse(localStorage.getItem('av_h')||'[]');h.unshift({n:d.n,t:Date.now()});localStorage.setItem('av_h',JSON.stringify(h.slice(0,20)))}catch(e){}}
+
+const rd=f=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=URL.createObjectURL(f)});
+async function onlineDiag(sig){const sample=await claude.use('sample');if(!sample)throw 0;
+const lim=await sample.limits();if(!lim.images)throw 0;
+const q=`You are an expert plant pathologist helping Indian farmers. Look at this leaf photo and reply ONLY with JSON, no markdown:
+{"n":"disease name (or 'Looks healthy')","crop":"crop name","confidence":0-100,"cause":"one sentence","signs":["..."],"cure":["3-4 simple steps"],"pest":["common active ingredients registered in India for this disease, with a reminder to follow the label; NO doses"],"prev":["3 tips"],"rec":["5 short day-by-day steps starting 'Day 1:'"]}
+Be honest about uncertainty.${window.LANG==='kn'?' Write ALL text values (n, crop, cause, signs, cure, pest, prev, rec) in Kannada (ಕನ್ನಡ).':''} If the image is not a plant leaf, set n to "Not a plant leaf" and confidence 0.`;
+const r=await sample.json(q,{images:[file],signal:sig,modelTier:'default',cache:false});
+if(!r||!r.n)throw 0;r.signs=r.signs||[];r.cure=r.cure||[];r.pest=r.pest||[];r.prev=r.prev||[];r.rec=r.rec||[];return r}
+
+$('#go').onclick=async()=>{if(!file)return;ctl=new AbortController();$('#go').disabled=true;$('#stop').style.display='inline-block';const old=$('#go').textContent;$('#go').textContent='Analysing…';
+let done=false;
+if(navigator.onLine){try{const r=await onlineDiag(ctl.signal);show(r,'Online · Claude AI vision',Math.round(+r.confidence||0));done=true}catch(e){if(ctl.signal.aborted){reset(old);return}}}
+if(!done){const img=await rd(file);const c=colourCheck(img);show(D[c.key],'Offline · colour check + saved advice',c.cf)}
+reset(old)};
+function reset(t){$('#go').disabled=false;$('#go').textContent='Diagnose';$('#stop').style.display='none'}
+$('#stop').onclick=()=>{if(ctl)ctl.abort();$('#hint').textContent='Cancelled. You can diagnose again or pick a new photo.'};
+
+/* weather */
+const v=id=>+$(id).value;
+function adv(){const t=v('#t'),h=v('#h'),w=v('#wd'),r=v('#rn');let ok=1,why=[];
+if(r>=40){ok=0;why.push('rain likely');}if(w>15){ok=0;why.push('too windy, spray will drift');}else if(w>10){ok=ok&&2;why.push('breeze is borderline');}if(t>32){ok=ok&&2;why.push('too hot, spray early morning or evening');}
+const e=$('#adv');if(ok===1){e.textContent='✅ Good day to spray';e.className='spray ok';$('#adv').dataset.s='good'}else if(ok===2){e.textContent='⚠ Spray with care';e.className='spray mid'}else{e.textContent='⛔ Do not spray today';e.className='spray no'}
+e.dataset.v=ok;let m=(why.length?why.join('; ')+'. ':'')+'Best time: calm morning (6–9 am) or late evening.';
+let rk=[];if(t>=10&&t<=20&&h>=85)rk.push('Late blight risk is HIGH (cool and very humid).');if(t>=24&&t<=29&&h>=75)rk.push('Early blight risk is raised (warm and humid).');if(t>=20&&t<=30&&h<70)rk.push('Powdery mildew can build up (dry days).');
+$('#risk').textContent=m;const rr=$('#risk');if(rk.length)rr.textContent=m+' '+rk.join(' ');sprayFor(cur)}
+function sprayFor(d){if(!d){return}const e=$('#adv'),o=e.dataset.v;const a=o==='1'?'Conditions today are good. Spray in the early morning on a calm day.':o==='2'?'Conditions are borderline. Wait for calmer, cooler weather if you can.':'Do not spray in these conditions. Wait for a dry, calm day, then follow the plan above.';$('#sp1').textContent=e.textContent;$('#sp1').className='spray '+(o==='1'?'ok':o==='2'?'mid':'no');$('#sp2').textContent=a+' Recheck the weather card above before you spray.'}
+['#t','#h','#wd','#rn'].forEach(i=>$(i).oninput=adv);adv();
+$('#loc').onclick=()=>{$('#wstat').textContent='Getting location…';if(!navigator.geolocation){$('#wstat').textContent='Location not available. Enter values by hand.';return}
+navigator.geolocation.getCurrentPosition(async p=>{try{const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&hourly=precipitation_probability&forecast_days=1`;const j=await (await fetch(u)).json();$('#t').value=Math.round(j.current.temperature_2m);$('#h').value=Math.round(j.current.relative_humidity_2m);$('#wd').value=Math.round(j.current.wind_speed_10m);$('#rn').value=Math.max(...j.hourly.precipitation_probability.slice(new Date().getHours(),new Date().getHours()+6));$('#wstat').textContent='Live weather loaded.';adv()}catch(e){$('#wstat').textContent='Live weather is blocked on this hosted page. Enter values by hand (it works if you host the file on your own site).'}},()=>{$('#wstat').textContent='Location permission denied. Enter values by hand.'})};
+
+/* assistant */
+const hist=[];let cc=null;
+const add=(c,t)=>{const m=document.createElement('div');m.className='m '+c;m.textContent=t;$('#msgs').appendChild(m);$('#msgs').scrollTop=1e9;return m};
+add('b','Namaste! Ask me about leaf diseases, sprays, weather or farm schemes.');
+$('#fab').onclick=()=>$('#panel').classList.toggle('on');$('#x').onclick=()=>$('#panel').classList.remove('on');
+async function say(t){if(!t.trim())return;add('u',t);hist.push({role:'user',content:t});$('#ci').value='';const b=add('b','…');$('#send').style.display='none';$('#cx').style.display='inline-block';cc=new AbortController();
+try{const sample=await claude.use('sample');if(!sample)throw {code:'off'};
+const ctx=cur?`Latest scan: ${cur.n} on ${cur.crop||'unknown crop'}. `:'';
+const sys=`You are AgriVision, a friendly farm assistant for small farmers in India. Give short, simple, practical answers. Never give exact chemical doses: tell them to follow the product label and talk to their KVK officer for serious cases. ${ctx}Weather now: ${v('#t')}°C, ${v('#h')}% humidity, wind ${v('#wd')} km/h, rain chance ${v('#rn')}%. Reply in the language the farmer writes in${window.LANG==='kn'?' (default Kannada ಕನ್ನಡ)':''}.\n\n`;
+const msgs=hist.map((m,i)=>i===0?{role:m.role,content:sys+m.content}:m);
+const r=await sample(msgs,{signal:cc.signal,cache:false,onText:({text})=>{b.textContent=text;$('#msgs').scrollTop=1e9}});
+b.textContent=r.text;hist.push({role:'assistant',content:r.text})}
+catch(e){if(cc.signal.aborted){b.textContent+=' (cancelled)';hist.pop()}else{b.textContent=e&&e.code==='off'?'The assistant is only available when this page is opened in claude.ai. Offline, use the disease library above.':'Sorry, I could not answer now. Please try again.';hist.pop()}}
+$('#send').style.display='inline-block';$('#cx').style.display='none'}
+$('#send').onclick=()=>say($('#ci').value);$('#ci').onkeydown=e=>{if(e.key==='Enter')say($('#ci').value)};
+$('#cx').onclick=()=>{if(cc)cc.abort()};
+$('#ask').onclick=()=>{$('#panel').classList.add('on');say('Explain how to treat '+cur.n+' step by step and what to do this week.')};
+
+/* ===== v2: more diseases, Kannada, voice, eligibility ===== */
+window.LANG='en';try{LANG=localStorage.getItem('av_l')==='kn'?'kn':'en'}catch(e){}
+const $$=s=>[...document.querySelectorAll(s)];
+const N=(n,crop,cause,signs,cure,pest,prev,rec,kn,a)=>({n,crop,cause,signs,cure,pest,prev,rec,kn:{n:kn,a}});
+Object.assign(D,{
+brownspot:N('Rice brown spot','Rice','Fungus (Bipolaris oryzae). Common in poor, nutrient-short soil and water stress.',['Oval brown spots with a yellow ring on leaves','Dark spots on grains','Weak, patchy crop'],['Give balanced fertiliser, including potash','Spray a recommended fungicide as per label if spreading','Keep field moist, avoid drought stress'],['Active ingredients often advised: mancozeb, propiconazole'],['Use treated seed','Improve soil nutrition'],['Day 1: fix nutrition, remove badly spotted leaves','Day 3: spray if label allows','Day 10: check new leaves','Day 14: review with KVK'],'ಭತ್ತದ ಕಂದು ಚುಕ್ಕೆ ರೋಗ','ಪೋಷಕಾಂಶ ಸಮತೋಲನ ಮಾಡಿ, ಪೊಟ್ಯಾಶ್ ಕೊಡಿ. ಬೇಕಾದರೆ ಶಿಫಾರಸು ಮಾಡಿದ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ. ಉಪಚರಿಸಿದ ಬೀಜ ಬಳಸಿ.'),
+bblight:N('Bacterial leaf blight','Rice','Bacteria (Xanthomonas oryzae). Spreads by rain, wind and flood water.',['Yellow-white stripes from leaf tip along edges','Leaves dry and look burnt','Milky ooze in the morning'],['Drain field water and stop nitrogen','Use a copper-based product as per label and local advice','Remove badly infected plants'],['Copper-based products are often advised. Fungicides for fungus do not work on bacteria.'],['Grow resistant varieties','Avoid clipping seedlings, keep bunds clean'],['Day 1: drain water, stop nitrogen','Day 2: copper spray in dry weather if advised','Day 7: check spread','Day 14: talk to KVK if worse'],'ಭತ್ತದ ಬ್ಯಾಕ್ಟೀರಿಯಾ ಎಲೆ ಅಂಗಮಾರಿ','ಹೊಲದ ನೀರು ಹೊರಹಾಕಿ, ಸಾರಜನಕ ನಿಲ್ಲಿಸಿ. ಪ್ರತಿರೋಧಕ ತಳಿ ಬಳಸಿ. ತಾಮ್ರ ಆಧಾರಿತ ಔಷಧ ಲೇಬಲ್ ಪ್ರಕಾರ ಬಳಸಿ, ಕೃಷಿ ಅಧಿಕಾರಿಯನ್ನು ಕೇಳಿ.'),
+sheath:N('Sheath blight','Rice','Fungus (Rhizoctonia solani). Dense planting and high humidity help it.',['Oval grey-green patches on lower stems near water','Patches join and climb the plant','Lodging in bad cases'],['Thin dense stands and remove weeds on bunds','Spray a recommended fungicide as per label'],['Active ingredients often advised: hexaconazole, validamycin, propiconazole'],['Wider spacing','Moderate nitrogen'],['Day 1: remove weeds, drain extra water','Day 3: spray if label allows','Day 10: check upper leaves','Day 14: review'],'ಭತ್ತದ ಕವಚ ಅಂಗಮಾರಿ','ದಟ್ಟ ನಾಟಿ ತಪ್ಪಿಸಿ, ಬದುವಿನ ಕಳೆ ತೆಗೆಯಿರಿ. ಶಿಫಾರಸು ಮಾಡಿದ ಶಿಲೀಂಧ್ರನಾಶಕ ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ.'),
+curl:N('Leaf curl virus','Tomato / Chilli / Cotton','Virus spread by whiteflies. There is no spray that cures the virus.',['Leaves curl upward and turn thick and small','Yellow, stunted plants','Few or no fruits'],['Pull out and destroy infected plants early','Control whiteflies with yellow sticky traps and advised sprays','Use nets in the nursery'],['Insecticides target whiteflies only (for example neem oil, imidacloprid as advised locally). Check the label.'],['Use resistant or tolerant varieties','Keep weeds down','Grow healthy, netted seedlings'],['Day 1: remove infected plants','Day 2: put up yellow sticky traps','Day 7: check for whiteflies','Day 14: replace lost plants with healthy ones'],'ಎಲೆ ಮುರುಟು ವೈರಸ್','ವೈರಸ್‌ಗೆ ಔಷಧ ಇಲ್ಲ. ಸೋಂಕಿತ ಗಿಡ ಕಿತ್ತು ನಾಶಮಾಡಿ. ಬಿಳಿ ನೊಣ ನಿಯಂತ್ರಿಸಿ, ಹಳದಿ ಅಂಟು ಬಲೆ ಹಾಕಿ.'),
+septoria:N('Septoria leaf spot','Tomato','Fungus. Spreads by rain splash in warm, wet weather.',['Many small round spots with grey centres and dark edges','Lower leaves hit first','Leaves yellow and drop'],['Remove infected lower leaves','Mulch the soil','Spray a protectant fungicide as per label'],['Active ingredients often advised: chlorothalonil, mancozeb'],['Rotate crops','Water at the base'],['Day 1: remove infected leaves','Day 2: mulch and spray','Day 9: check new growth','Day 14: review'],'ಸೆಪ್ಟೋರಿಯಾ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ','ಕೆಳಗಿನ ಸೋಂಕಿತ ಎಲೆ ತೆಗೆಯಿರಿ. ಮಲ್ಚ್ ಹಾಕಿ. ಲೇಬಲ್ ಪ್ರಕಾರ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ.'),
+gls:N('Gray leaf spot','Maize','Fungus (Cercospora). Likes warm, humid weather and old crop residue.',['Long narrow grey-tan spots between veins','Spots join and dry the leaf','Lower leaves first'],['Destroy old residue and rotate crops','Spray a recommended fungicide as per label if severe'],['Active ingredients often advised: azoxystrobin, propiconazole, mancozeb'],['Resistant hybrids','Crop rotation'],['Day 1: scout the field','Day 3: spray if label allows','Day 10: check upper leaves','Day 14: review'],'ಮೆಕ್ಕೆಜೋಳದ ಬೂದು ಎಲೆ ಚುಕ್ಕೆ ರೋಗ','ಬೆಳೆ ಸರದಿ ಮಾಡಿ, ಹಿಂದಿನ ಬೆಳೆಯ ಅವಶೇಷ ನಾಶಮಾಡಿ. ಅಗತ್ಯವಿದ್ದರೆ ಶಿಲೀಂಧ್ರನಾಶಕ ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ.'),
+downy:N('Downy mildew','Grape / Maize / Onion / Millets','Oomycete. Spreads in cool, wet, humid weather.',['Yellow patches on top of the leaf','Grey-white fuzz underneath in the morning','Leaves dry and curl'],['Remove infected parts','Avoid standing water and overhead watering','Spray a recommended fungicide as per label'],['Active ingredients often advised: metalaxyl + mancozeb, copper oxychloride'],['Use resistant varieties','Good spacing and drainage'],['Day 1: remove infected parts','Day 2: spray in the morning','Day 7: check underside of leaves','Day 14: review'],'ಡೌನಿ ಮಿಲ್ಡ್ಯೂ (ಬೂಷ್ಟು) ರೋಗ','ಎಲೆಯ ಕೆಳಗೆ ಬೂದು ಬೂಷ್ಟು ಕಂಡರೆ ಸೋಂಕಿತ ಭಾಗ ತೆಗೆಯಿರಿ. ನೀರು ನಿಲ್ಲದಂತೆ ನೋಡಿ. ಶಿಫಾರಸು ಮಾಡಿದ ಔಷಧ ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ.'),
+anthrac:N('Anthracnose','Chilli / Mango / Beans / Many','Fungus (Colletotrichum). Spreads by rain and warm, humid weather.',['Sunken dark spots on leaves, stems and fruit','Pink spore masses in wet weather','Fruit rot'],['Pick and destroy infected leaves and fruit','Avoid spraying right before rain','Spray a recommended fungicide as per label'],['Active ingredients often advised: carbendazim, mancozeb, copper oxychloride'],['Use healthy seed','Do not work in wet fields'],['Day 1: remove infected fruit and leaves','Day 2: spray on a dry day','Day 8: check new fruit','Day 14: review'],'ಆಂಥ್ರಾಕ್ನೋಸ್ (ಕಪ್ಪು ಚುಕ್ಕೆ) ರೋಗ','ಸೋಂಕಿತ ಎಲೆ ಮತ್ತು ಹಣ್ಣುಗಳನ್ನು ತೆಗೆಯಿರಿ. ಮಳೆ ಇರುವಾಗ ಸಿಂಪಡಿಸಬೇಡಿ. ಶಿಫಾರಸು ಮಾಡಿದ ಶಿಲೀಂಧ್ರನಾಶಕ ಲೇಬಲ್ ಪ್ರಕಾರ ಬಳಸಿ.'),
+yrust:N('Yellow rust','Wheat','Fungus (Puccinia striiformis). Likes cool 10–15°C weather and dew.',['Yellow stripes of powder along leaf veins','Powder rubs off on fingers','Early leaf drying'],['Spray a rust fungicide early as per label','Use resistant varieties next season'],['Active ingredients often advised: propiconazole, tebuconazole'],['Resistant varieties','Sow on time'],['Day 1: confirm with a second leaf','Day 2: spray on a calm day','Day 12: check upper leaves','Day 20: review with KVK'],'ಗೋಧಿ ಹಳದಿ ತುಕ್ಕು ರೋಗ','ಬೇಗನೆ ಶಿಲೀಂಧ್ರನಾಶಕ ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ. ಪ್ರತಿರೋಧಕ ತಳಿ ಬಳಸಿ ಮತ್ತು ಕೆವಿಕೆ ಅಧಿಕಾರಿಯನ್ನು ಭೇಟಿ ಮಾಡಿ.')});
+const KK={blast:['ಭತ್ತದ ಬ್ಲಾಸ್ಟ್ (ಸಿಡಿ) ರೋಗ','ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ತೆಗೆದು ಸುಡಿ. ಬ್ಲಾಸ್ಟ್‌ಗೆ ಶಿಫಾರಸು ಮಾಡಿದ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ. ಸಾರಜನಕ ಗೊಬ್ಬರ ಕಡಿಮೆ ಮಾಡಿ.'],early:['ಆರಂಭಿಕ ಅಂಗಮಾರಿ ರೋಗ','ಕೆಳಗಿನ ಸೋಂಕಿತ ಎಲೆಗಳನ್ನು ತೆಗೆದು ನಾಶಮಾಡಿ. ಲೇಬಲ್ ಪ್ರಕಾರ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ. ಎಲೆಗಳ ಮೇಲೆ ನೀರು ಹಾಕಬೇಡಿ.'],late:['ತಡವಾದ ಅಂಗಮಾರಿ ರೋಗ','ಇದು ಬೇಗ ಹರಡುತ್ತದೆ, ಅದೇ ದಿನ ಕ್ರಮ ತೆಗೆದುಕೊಳ್ಳಿ. ಸೋಂಕಿತ ಗಿಡಗಳನ್ನು ಹೊಲದಿಂದ ದೂರ ನಾಶಮಾಡಿ. ಶಿಫಾರಸು ಮಾಡಿದ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ.'],mildew:['ಬೂದಿ ರೋಗ (ಪೌಡರಿ ಮಿಲ್ಡ್ಯೂ)','ಹೆಚ್ಚು ಬಿಳಿ ಪುಡಿ ಇರುವ ಎಲೆಗಳನ್ನು ತೆಗೆಯಿರಿ. ಗಂಧಕ ಅಥವಾ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ. ಗಾಳಿಯಾಡಲು ಅಂತರ ಕೊಡಿ.'],rust:['ತುಕ್ಕು ರೋಗ','ಬೇಗನೆ ತುಕ್ಕು ರೋಗಕ್ಕೆ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಲೇಬಲ್ ಪ್ರಕಾರ ಸಿಂಪಡಿಸಿ. ಎಲೆ ಒದ್ದೆಯಾಗಿದ್ದಾಗ ಹೊಲದಲ್ಲಿ ಕೆಲಸ ಮಾಡಬೇಡಿ.'],spot:['ಬ್ಯಾಕ್ಟೀರಿಯಾ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ','ಸೋಂಕಿತ ಎಲೆಗಳನ್ನು ತೆಗೆಯಿರಿ. ಒಣ ಹವೆಯಲ್ಲಿ ತಾಮ್ರ ಆಧಾರಿತ ಸಿಂಪಡಣೆ ಮಾಡಿ. ಉಪಕರಣಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ.'],ok:['ಆರೋಗ್ಯವಾಗಿದೆ','ಸಿಂಪಡಣೆ ಬೇಡ. ಸಾಮಾನ್ಯ ನೀರು ಹಾಕಿ ಮತ್ತು ವಾರಕ್ಕೊಮ್ಮೆ ಪರೀಕ್ಷಿಸಿ.']};
+for(const k in KK)D[k].kn={n:KK[k][0],a:KK[k][1]};
+
+/* voice */
+let AUTO=false;
+const vn=t=>{$('#vn').textContent=t};
+function speak(t){if(!('speechSynthesis' in window)){vn(LANG==='kn'?'ಈ ಸಾಧನದಲ್ಲಿ ಧ್ವನಿ ಲಭ್ಯವಿಲ್ಲ.':'Voice is not supported on this device.');return}
+speechSynthesis.cancel();const l=LANG==='kn'?'kn-IN':'en-IN',u=new SpeechSynthesisUtterance(t);u.lang=l;const v=speechSynthesis.getVoices().find(x=>x.lang.replace('_','-').toLowerCase().startsWith(l.slice(0,2)));if(v)u.voice=v;else if(LANG==='kn')vn('No Kannada voice found. On Android install Google Text-to-speech and download Kannada in Settings.');speechSynthesis.speak(u)}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+$('#spk').onclick=()=>{if(!cur)return;if(speechSynthesis.speaking){speechSynthesis.cancel();return}vn('');speak(LANG==='kn'&&cur.kn?cur.kn.n+'. '+cur.kn.a:cur.n+'. '+cur.cure.join('. '))};
+$('#at').onclick=()=>{AUTO=!AUTO;$('#at').textContent=AUTO?'🔊':'🔇';if(!AUTO)speechSynthesis.cancel()};
+const _say=say;say=async function(t){await _say(t);if(AUTO){const l=$$('.m.b').pop();if(l&&l.textContent.length>3&&!/cancelled/.test(l.textContent))speak(l.textContent)}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{if(!SR){add('b',LANG==='kn'?'ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಇಲ್ಲ. ಟೈಪ್ ಮಾಡಿ.':'Voice input is not available in this browser. Please type.');return}
+const r=new SR();r.lang=LANG==='kn'?'kn-IN':'en-IN';r.onresult=e=>{const t=e.results[0][0].transcript;$('#ci').value=t;AUTO=true;$('#at').textContent='🔊';say(t)};r.onerror=()=>add('b',LANG==='kn'?'ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಕೆಲಸ ಮಾಡಲಿಲ್ಲ (ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ) ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.':'Voice input did not work here (allow the microphone) or type instead.');r.start()};
+
+/* show wrapper */
+function paintKn(d){const e=$('#knc');if(LANG==='kn'&&d.kn){$('#dn').textContent=d.kn.n;e.textContent=d.kn.a;e.style.display='block'}else{e.style.display='none';$('#dn').textContent=d.n}}
+const _show=show;show=function(d,s,cf){_show(d,s,cf==null?0:cf);if(cf==null){$('#cv').textContent='—';$('#cb').style.width='0%'}paintKn(d);knSpray()};
+const _reset=reset;reset=function(t){_reset(t);tr()};
+const _adv=adv;adv=function(){_adv();knSpray()};['#t','#h','#wd','#rn'].forEach(i=>$(i).oninput=adv);
+function knSpray(){if(LANG!=='kn')return;const o=$('#adv').dataset.v;$('#adv').textContent=o==='1'?'✅ ಇಂದು ಸಿಂಪಡಿಸಲು ಒಳ್ಳೆಯ ದಿನ':o==='2'?'⚠ ಎಚ್ಚರಿಕೆಯಿಂದ ಸಿಂಪಡಿಸಿ':'⛔ ಇಂದು ಸಿಂಪಡಿಸಬೇಡಿ';$('#risk').textContent='ಉತ್ತಮ ಸಮಯ: ಶಾಂತ ಬೆಳಗ್ಗೆ (6–9 ಗಂಟೆ) ಅಥವಾ ಸಂಜೆ.';if(cur){$('#sp1').textContent=$('#adv').textContent;$('#sp2').textContent=o==='1'?'ಇಂದಿನ ಹವಾಮಾನ ಚೆನ್ನಾಗಿದೆ. ಬೆಳಗ್ಗೆ ಶಾಂತ ಹವೆಯಲ್ಲಿ ಸಿಂಪಡಿಸಿ.':o==='2'?'ಹವಾಮಾನ ಸಾಧಾರಣ. ಸಾಧ್ಯವಾದರೆ ತಂಪಾದ ಶಾಂತ ಹವೆಗೆ ಕಾಯಿರಿ.':'ಈ ಹವಾಮಾನದಲ್ಲಿ ಸಿಂಪಡಿಸಬೇಡಿ. ಒಣ ಶಾಂತ ದಿನಕ್ಕೆ ಕಾಯಿರಿ.'}}
+
+/* library */
+function lib(){const q=$('#ls').value.toLowerCase(),g=$('#lg'),K=LANG==='kn';g.textContent='';Object.entries(D).filter(([k,x])=>x.crop&&(x.n+' '+x.crop+' '+x.signs.join(' ')+' '+(x.kn?x.kn.n:'')).toLowerCase().includes(q)).forEach(([k,x])=>{const d=document.createElement('div'),h=document.createElement('h3'),c=document.createElement('p'),p=document.createElement('p'),m=document.createElement('p');d.className='card';d.style.cursor='pointer';h.textContent=K&&x.kn?x.kn.n:x.n;c.textContent=x.crop;c.style.cssText='margin:0 0 6px;color:var(--a);font-size:13px';p.textContent=x.signs[0];p.style.cssText='margin:0;color:var(--muted);font-size:15px';m.textContent=K?'ವಿವರಗಳಿಗೆ ಒತ್ತಿ ›':'Tap for full details ›';m.style.cssText='margin:8px 0 0;color:var(--g);font-size:13px';d.append(h,c,p,m);d.onclick=()=>show(x,K?'ಉಳಿಸಿದ ಗ್ರಂಥಾಲಯ · ಆಫ್‌ಲೈನ್':'Saved library · works offline',null);g.appendChild(d)})}
+$('#ls').oninput=lib;
+
+/* eligibility */
+const YN=[['no','No','ಇಲ್ಲ'],['yes','Yes','ಹೌದು']];
+const F=[['land','Land you farm (acres)','ನೀವು ಬೇಸಾಯ ಮಾಡುವ ಭೂಮಿ (ಎಕರೆ)','n'],['role','You are','ನೀವು','s',[['owner','Land owner','ಜಮೀನು ಮಾಲೀಕ'],['tenant','Tenant / leased','ಗುತ್ತಿಗೆ ರೈತ'],['share','Sharecropper','ಪಾಲು ಬೇಸಾಯಗಾರ'],['labour','Farm labourer (no land)','ಕೂಲಿ ಕಾರ್ಮಿಕ']]],['age','Age','ವಯಸ್ಸು','n'],['cat','Category','ವರ್ಗ','s',[['gen','General','ಸಾಮಾನ್ಯ'],['obc','OBC','ಒಬಿಸಿ'],['sc','SC','ಪ.ಜಾ'],['st','ST','ಪ.ಪಂ']]],['tax','Pay income tax?','ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿಸುತ್ತೀರಾ?','s',YN],['gov','Government job or pension above ₹10,000/month?','ಸರ್ಕಾರಿ ಉದ್ಯೋಗ/ಪಿಂಚಣಿ ₹10,000/ತಿಂಗಳಿಗಿಂತ ಹೆಚ್ಚು?','s',YN],['bank','Bank account linked to Aadhaar?','ಆಧಾರ್ ಜೋಡಿಸಿದ ಬ್ಯಾಂಕ್ ಖಾತೆ ಇದೆಯೇ?','s',[['yes','Yes','ಹೌದು'],['no','No','ಇಲ್ಲ']]],['org','Want organic farming (in a group)?','ಸಾವಯವ ಕೃಷಿ (ಗುಂಪಿನಲ್ಲಿ) ಬೇಕೇ?','s',YN],['pump','Need a solar irrigation pump?','ಸೌರ ನೀರಾವರಿ ಪಂಪ್ ಬೇಕೇ?','s',YN],['infra','Planning storage / processing / cold storage?','ಗೋದಾಮು/ಸಂಸ್ಕರಣೆ/ಶೀತಲ ಸಂಗ್ರಹ ಯೋಜನೆ ಇದೆಯೇ?','s',YN]];
+const SN=[['PM-KISAN','ಪಿಎಂ-ಕಿಸಾನ್','pmkisan.gov.in'],['PMFBY crop insurance','ಪಿಎಂ ಫಸಲ್ ಬಿಮಾ (ಬೆಳೆ ವಿಮೆ)','pmfby.gov.in'],['Kisan Credit Card','ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್','Your bank'],['Soil Health Card','ಮಣ್ಣು ಆರೋಗ್ಯ ಕಾರ್ಡ್','soilhealth.dac.gov.in'],['e-NAM online market','ಇ-ನ್ಯಾಮ್ (ಆನ್‌ಲೈನ್ ಮಾರುಕಟ್ಟೆ)','enam.gov.in'],['PM Kisan Maandhan (pension)','ಪಿಎಂ ಕಿಸಾನ್ ಮಾನ್‌ಧನ್ (ಪಿಂಚಣಿ)','maandhan.in or nearest CSC'],['Paramparagat Krishi Vikas (organic)','ಪರಂಪರಾಗತ ಕೃಷಿ ವಿಕಾಸ (ಸಾವಯವ)','Agriculture department'],['Agriculture Infrastructure Fund','ಕೃಷಿ ಮೂಲಸೌಕರ್ಯ ನಿಧಿ','agriinfra.dac.gov.in'],['PM-KUSUM solar pump','ಪಿಎಂ-ಕುಸುಮ್ ಸೌರ ಪಂಪ್','State agency / discom'],['KVK advisory','ಕೆವಿಕೆ ಸಲಹೆ','Your district KVK']];
+const R={ok:['You hold land and no exclusion applies. Apply with land records (RTC), Aadhaar and bank passbook.','ಜಮೀನು ಇದೆ, ಅನರ್ಹತೆ ಇಲ್ಲ. ಪಹಣಿ (RTC), ಆಧಾರ್, ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್‌ನೊಂದಿಗೆ ಅರ್ಜಿ ಹಾಕಿ.'],notland:['Needs land in your own name in the records.','ದಾಖಲೆಯಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿ ಜಮೀನು ಬೇಕು.'],excl:['Income-tax payers and government employees/pensioners are excluded.','ಆದಾಯ ತೆರಿಗೆದಾರರು ಮತ್ತು ಸರ್ಕಾರಿ ನೌಕರರು/ಪಿಂಚಣಿದಾರರಿಗೆ ಅರ್ಹತೆ ಇಲ್ಲ.'],bank:['Open a bank account and link Aadhaar first.','ಮೊದಲು ಬ್ಯಾಂಕ್ ಖಾತೆ ತೆರೆದು ಆಧಾರ್ ಜೋಡಿಸಿ.'],crop:['Open to owners, tenants and sharecroppers growing notified crops. Enrol before the cut-off date.','ಅಧಿಸೂಚಿತ ಬೆಳೆ ಬೆಳೆಯುವ ಮಾಲೀಕ, ಗುತ್ತಿಗೆ, ಪಾಲು ರೈತರಿಗೆ. ಕೊನೆ ದಿನಾಂಕದ ಮೊದಲು ನೋಂದಾಯಿಸಿ.'],farmer:['Open to farmers who cultivate land, tenants too. Apply at your bank.','ಬೇಸಾಯ ಮಾಡುವ ರೈತರಿಗೆ, ಗುತ್ತಿಗೆದಾರರೂ ಸೇರಿ. ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಹಾಕಿ.'],landless:['Meant for people who cultivate land.','ಬೇಸಾಯ ಮಾಡುವವರಿಗೆ ಮಾತ್ರ.'],all:['Free for farmers with land. Visit your Raitha Samparka Kendra.','ಜಮೀನು ಇರುವ ರೈತರಿಗೆ ಉಚಿತ. ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡಿ.'],nam:['Register on the e-NAM portal or at your nearest mandi to sell online.','ಇ-ನ್ಯಾಮ್ ಪೋರ್ಟಲ್ ಅಥವಾ ಹತ್ತಿರದ ಮಂಡಿಯಲ್ಲಿ ನೋಂದಾಯಿಸಿ.'],pen:['Pension scheme for small land-owning farmers aged 18–40.','18–40 ವರ್ಷದ ಸಣ್ಣ ರೈತರ ಪಿಂಚಣಿ ಯೋಜನೆ.'],nopen:['Needs a land-owning farmer aged 18–40 with up to 2 hectares (about 5 acres).','18–40 ವರ್ಷದ, 2 ಹೆಕ್ಟೇರ್ (ಸುಮಾರು 5 ಎಕರೆ) ವರೆಗೆ ಜಮೀನಿರುವ ರೈತರಿಗೆ.'],group:['Supports groups (clusters) of farmers. Join or form one through the agriculture department.','ರೈತರ ಗುಂಪುಗಳಿಗೆ ಬೆಂಬಲ. ಕೃಷಿ ಇಲಾಖೆ ಮೂಲಕ ಗುಂಪಿಗೆ ಸೇರಿ.'],infra:['Loan with interest support for storage and processing projects. Ask your bank.','ಗೋದಾಮು, ಸಂಸ್ಕರಣೆಗೆ ಬಡ್ಡಿ ರಿಯಾಯಿತಿಯ ಸಾಲ. ಬ್ಯಾಂಕ್ ಕೇಳಿ.'],pump:['Landowners can apply for subsidised solar pumps. Approval depends on your state agency.','ಭೂಮಾಲೀಕರು ಸಬ್ಸಿಡಿ ಸೌರ ಪಂಪ್‌ಗೆ ಅರ್ಜಿ ಹಾಕಬಹುದು. ಅನುಮೋದನೆ ರಾಜ್ಯ ಸಂಸ್ಥೆಯ ಮೇಲೆ ಅವಲಂಬಿತ.'],no:['You said you do not need this now.','ನಿಮಗೆ ಈಗ ಇದು ಬೇಡ ಎಂದಿದ್ದೀರಿ.'],kvk:['Free local advice for every farmer.','ಎಲ್ಲಾ ರೈತರಿಗೆ ಉಚಿತ ಸ್ಥಳೀಯ ಸಲಹೆ.'],scst:['SC/ST farmers often get higher subsidy on seeds and tools. Ask at the agriculture department.','ಪ.ಜಾ/ಪ.ಪಂ ರೈತರಿಗೆ ಬೀಜ, ಉಪಕರಣಗಳಿಗೆ ಹೆಚ್ಚು ಸಬ್ಸಿಡಿ ಸಿಗಬಹುದು. ಕೃಷಿ ಇಲಾಖೆಯಲ್ಲಿ ಕೇಳಿ.']};
+const ST={y:['Eligible','ಅರ್ಹರು','ok'],m:['May be eligible','ಅರ್ಹರಾಗಬಹುದು','mid'],n:['Not eligible','ಅರ್ಹರಲ್ಲ','no']};
+let ran=0;
+function elig(){const L=LANG==='kn'?1:0,g=id=>$('#f_'+id).value,ha=(+g('land')||0)*0.4047,age=+g('age')||0,own=g('role')==='owner',lab=g('role')==='labour',bank=g('bank')==='yes',ex=g('tax')==='yes'||g('gov')==='yes',w=(c,k)=>c==='yes'?k:['n','no'];
+const r=[!own?['n','notland']:ex?['n','excl']:!bank?['m','bank']:['y','ok'],lab?['n','landless']:['y','crop'],lab?['n','landless']:!bank?['m','bank']:['y','farmer'],ha>0?['y','all']:['n','landless'],bank?['y','nam']:['m','bank'],own&&age>=18&&age<=40&&ha>0&&ha<=2?['y','pen']:['n','nopen'],g('org')==='yes'?['m','group']:['n','no'],g('infra')==='yes'?['y','infra']:['n','no'],g('pump')==='yes'?(own?['m','pump']:['n','notland']):['n','no'],['y','kvk']];
+const o=r.map((x,i)=>[i,...x]).sort((a,b)=>'ymn'.indexOf(a[1])-'ymn'.indexOf(b[1]));const P=$('#eg');P.textContent='';const names=[];
+o.forEach(([i,s,c])=>{const d=document.createElement('div'),h=document.createElement('h3'),b=document.createElement('span'),p=document.createElement('p'),m=document.createElement('small');d.className='card sch';if(s==='n')d.style.opacity='.7';h.textContent=SN[i][L];b.textContent=ST[s][L];b.className='badge '+ST[s][2];b.style.cssText='margin:0 0 8px;display:inline-block';p.textContent=R[c][L];p.style.cssText='margin:0;color:var(--muted);font-size:15px';m.textContent=(L?'ಎಲ್ಲಿ: ':'Where: ')+SN[i][2];d.append(h,b,p,m);P.appendChild(d);if(s==='y')names.push(SN[i][L])});
+if(g('cat')==='sc'||g('cat')==='st'){const d=document.createElement('div');d.className='warn';d.style.gridColumn='1/-1';d.textContent=R.scst[L];P.appendChild(d)}
+const sb=document.createElement('button');sb.className='btn o';sb.style.gridColumn='1/-1';sb.textContent=L?'🔊 ಅರ್ಹ ಯೋಜನೆಗಳನ್ನು ಆಲಿಸಿ':'🔊 Listen to my eligible schemes';sb.onclick=()=>{vn('');speak((L?'ನೀವು ಈ ಯೋಜನೆಗಳಿಗೆ ಅರ್ಹರು: ':'You are eligible for: ')+names.join(', '))};P.appendChild(sb)}
+function renderF(){const L=LANG==='kn'?1:0,P=$('#ef'),v={};F.forEach(f=>{const e=$('#f_'+f[0]);if(e)v[f[0]]=e.value});P.textContent='';const t=document.createElement('h3');t.textContent=L?'ನೀವು ಅರ್ಹರಾಗಬಹುದಾದ ಯೋಜನೆಗಳನ್ನು ತಿಳಿಯಿರಿ':'Find the schemes you may be eligible for';P.appendChild(t);const g=document.createElement('div');g.className='grid g3';
+F.forEach(f=>{const d=document.createElement('div'),l=document.createElement('label');l.textContent=f[L+1];let i;if(f[3]==='n'){i=document.createElement('input');i.type='number';i.min=0}else{i=document.createElement('select');f[4].forEach(o=>{const p=document.createElement('option');p.value=o[0];p.textContent=o[L+1];i.appendChild(p)})}i.id='f_'+f[0];i.style.cssText='width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit';if(v[f[0]]!=null)i.value=v[f[0]];d.append(l,i);g.appendChild(d)});P.appendChild(g);
+const b=document.createElement('button');b.className='btn';b.style.marginTop='14px';b.textContent=L?'ಅರ್ಹತೆ ಪರಿಶೀಲಿಸಿ':'Check eligibility';b.onclick=()=>{ran=1;elig()};P.appendChild(b);const n=document.createElement('div');n.className='note';n.textContent=L?'ಇದು ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಅಂತಿಮ ನಿರ್ಧಾರ ಅಧಿಕೃತ ಕಚೇರಿಯದು. ನಿಮ್ಮ ಉತ್ತರಗಳು ಈ ಸಾಧನದಲ್ಲೇ ಇರುತ್ತವೆ.':'This is a guide only. The official office makes the final decision. Your answers stay on this device.';P.appendChild(n);if(ran)elig()}
+
+/* language */
+const UI=[['.hero .eb',['ಬೆಳೆ ವೈದ್ಯ ಮತ್ತು ರೈತ ಸಹಾಯಕ']],['.hero p',['ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಕ್ಲೌಡ್ ಎಐ ದೃಷ್ಟಿಯಿಂದ, ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಉಳಿಸಿದ ರೋಗ ಗ್ರಂಥಾಲಯ ಮತ್ತು ಬಣ್ಣ ಪರೀಕ್ಷೆಯಿಂದ ಕೆಲಸ ಮಾಡುತ್ತದೆ. ನಿಮ್ಮ ಬೆಳೆಯ ಬಗ್ಗೆ ಸಹಾಯಕನನ್ನು ಕೇಳಿ.']],['nav ul a',['ಸ್ಕ್ಯಾನ್','ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ','ಯೋಜನೆಗಳು','ರೋಗ ಗ್ರಂಥಾಲಯ']],['#scan .eb',['ಬೆಳೆ ವೈದ್ಯ']],['#scan h2',['ಎಲೆಯನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ']],['#hint',['ಒಂದು ಬಾಧಿತ ಎಲೆಯ ಸ್ಪಷ್ಟ ಹತ್ತಿರದ ಫೋಟೋವನ್ನು ಹಗಲು ಬೆಳಕಿನಲ್ಲಿ ತೆಗೆಯಿರಿ.']],['.drop label',['📷 ಫೋಟೋ ತೆಗೆಯಿರಿ','⬆ ಫೋಟೋ ಅಪ್‌ಲೋಡ್']],['#go',['ರೋಗ ಪತ್ತೆ ಮಾಡಿ']],['#stop',['ರದ್ದುಮಾಡಿ']],['#res h3',['ಲಕ್ಷಣಗಳು','ಚಿಕಿತ್ಸೆ ಹೇಗೆ','ಕೀಟನಾಶಕ/ಔಷಧ ಮಾಹಿತಿ','ತಡೆಗಟ್ಟುವಿಕೆ','ಚೇತರಿಕೆ ಯೋಜನೆ','ಯಾವಾಗ ಸಿಂಪಡಿಸಬೇಕು']],['#spk',['🔊 ಆಲಿಸಿ']],['#ask',['ಇದರ ಬಗ್ಗೆ ಸಹಾಯಕನನ್ನು ಕೇಳಿ']],['#weather .eb',['ನೇರ ಹವಾಮಾನ']],['#weather h2',['ಹವಾಮಾನ ಮತ್ತು ಸಿಂಪಡಣೆ ಸಲಹೆ']],['#loc',['📍 ನನ್ನ ಸ್ಥಳ ಬಳಸಿ']],['.wx label',['ತಾಪಮಾನ °C','ತೇವಾಂಶ %','ಗಾಳಿ ಕಿ.ಮೀ/ಗಂ','ಮಳೆ ಸಂಭವ %']],['#schemes .eb',['ರೈತರಿಗಾಗಿ']],['#schemes h2',['ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು']],['#allh',['ಎಲ್ಲಾ ಯೋಜನೆಗಳು']],['#lib .eb',['ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ']],['#lib h2',['ರೋಗ ಗ್ರಂಥಾಲಯ']],['#panel header span',['🌱 ಅಗ್ರಿವಿಷನ್ ಸಹಾಯಕ']],['#send',['ಕಳುಹಿಸಿ']],['#cx',['ರದ್ದು']]];
+function tr(){const K=LANG==='kn';UI.forEach(([s,a])=>$$(s).forEach((e,i)=>{const n=e.firstChild;if(!n||n.nodeType!==3||a[i]==null)return;if(e._en==null)e._en=n.nodeValue;n.nodeValue=K?a[i]:e._en}));
+const h=$('.hero h1');if(h._h==null)h._h=h.innerHTML;if(K)h.textContent='ಎಲೆಯ ಫೋಟೋ ನೀಡಿ. ರೋಗ, ಚಿಕಿತ್ಸೆ ಮತ್ತು ಸಿಂಪಡಣೆ ಸಲಹೆ ಪಡೆಯಿರಿ.';else h.innerHTML=h._h;
+$('#ci').placeholder=K?'ನಿಮ್ಮ ಬೆಳೆಯ ಬಗ್ಗೆ ಕೇಳಿ…':'Ask about your crop…';$('#ls').placeholder=K?'ಬೆಳೆ, ರೋಗ ಅಥವಾ ಲಕ್ಷಣದಿಂದ ಹುಡುಕಿ…':'Search by crop, disease or symptom…';$('#lang').textContent=K?'English':'ಕನ್ನಡ';document.documentElement.lang=K?'kn':'en';
+const on=navigator.onLine;$('#mode').textContent=K?(on?'ಆನ್‌ಲೈನ್: ಕ್ಲೌಡ್ ಎಐ ಫೋಟೋ ಓದುತ್ತದೆ.':'ಆಫ್‌ಲೈನ್: ಉಳಿಸಿದ ಸಲಹೆ ಮತ್ತು ಬಣ್ಣ ಪರೀಕ್ಷೆ.'):(on?'Online: Claude AI will read the photo.':'Offline: using saved advice and a colour check.')}
+function setLang(){tr();lib();renderF();adv();if(cur){paintKn(cur);if(LANG==='en'){sprayFor(cur)}}}
+addEventListener('online',tr);addEventListener('offline',tr);
+$('#lang').onclick=()=>{LANG=LANG==='kn'?'en':'kn';try{localStorage.setItem('av_l',LANG)}catch(e){}speechSynthesis.cancel();setLang()};
+setLang();
+</script>
+</body>
+</html>
